@@ -5,13 +5,13 @@ Bonus 2: Refractory Period in LIF Neurons
 [![NumPy](https://img.shields.io/badge/numpy-1.21+-blueviolet.svg)](https://numpy.org/)
 [![Matplotlib](https://img.shields.io/badge/matplotlib-3.4+-orange.svg)](https://matplotlib.org/)
 
-This project extends the basic Leaky Integrate-and-Fire (LIF) model by incorporating the **absolute refractory period** – a critical biological mechanism that prevents neurons from firing too rapidly. The simulation models a population of 500 neurons and visualizes the effects using raster plots and instantaneous firing rates.
+This project extends the basic Leaky Integrate-and-Fire (LIF) model by incorporating the absolute refractory period – a critical biological mechanism that prevents neurons from firing too rapidly. The simulation models a population of 500 neurons and visualizes the effects using raster plots and instantaneous firing rates.
 
----
+ 
 
 Description
 
-In biological neurons, immediately after generating an action potential (spike), the neuron enters a **refractory period** during which it cannot fire again, regardless of the input strength. This period typically lasts 1–2 ms for absolute refractoriness (and longer for relative refractoriness).
+In biological neurons, immediately after generating an action potential (spike), the neuron enters a refractory period during which it cannot fire again, regardless of the input strength. This period typically lasts 1–2 ms for absolute refractoriness (and longer for relative refractoriness).
 
 This bonus exercise implements the **absolute refractory period** in a population of LIF neurons:
 - When a neuron spikes, its membrane potential is reset to `vr`.
@@ -20,72 +20,34 @@ This bonus exercise implements the **absolute refractory period** in a populatio
 
 The simulation demonstrates how this single biophysical rule dramatically alters population dynamics, synchrony, and overall network activity.
 
----
 
 Key Features
 
-- **Population Simulation:** Simulates 500 LIF neurons simultaneously.
-- **Refractory Period Implementation:** Uses vectorized boolean indexing (`clamped`) to efficiently force neurons into a refractory state.
-- **Raster Plot Visualization:** Displays spike times for each neuron, clearly showing the refractory gaps.
-- **Instantaneous Firing Rate:** Tracks population-level activity over time.
-- **Quantitative Outputs:** Computes total spikes, mean firing rate, and compares it to the theoretical maximum.
+Population Simulation: Simulates 500 LIF neurons simultaneously.
+Refractory Period Implementation: Uses vectorized boolean indexing (`clamped`) to efficiently force neurons into a refractory state.
+Raster Plot Visualization: Displays spike times for each neuron, clearly showing the refractory gaps.
+Instantaneous Firing Rate:Tracks population-level activity over time.
+Quantitative Outputs: Computes total spikes, mean firing rate, and compares it to the theoretical maximum.
 
----
 
-    Theoretical Background
 
-  The LIF Model with Refractory Period
-
-The standard LIF model is defined by:
-
-$$
-\tau_m \frac{dV}{dt} = E_L - V(t) + R \cdot I(t)
-$$
-
-With **spike condition**:
-
-$$
-\text{if } V(t) \geq V_{th} \rightarrow \text{spike}, \quad V(t) \rightarrow V_{reset}
-$$
-
-To incorporate the **absolute refractory period**, we add the following rule:
-
-$$
-\text{if } (t - t_{\text{last\_spike}}) < t_{ref} \rightarrow V(t) = V_{reset} \quad \text{(clamped)}
-$$
-
-### Maximum Firing Rate
-
-The refractory period imposes a theoretical upper bound on the firing rate of a single neuron:
-
-$$
-f_{\text{max}} = \frac{1000}{t_{ref}} \quad (\text{Hz})
-$$
-
-For `t_ref = 10` ms, the maximum rate is `100` Hz. This saturation effect is visible in the population firing rate plot.
-
-                                                                                                                                                                                                                                                                
-                                                                                                                                                                                                                                                                How to Run
+                                                                                                                                                                                                                                  
+                                                                                                                                                                                                                                      
+How to Run
 
  1. Install Dependencies
-
-```bash
 pip install numpy matplotlib
-```
-
+ 
 2. Execute the Script
-
-```bash
 python bonus2_refractory_period.py
-```
+ 
 
 3. Expected Output
-
 The script generates three vertically stacked plots:
 
-1. **Membrane Potential Dynamics**: Shows individual neuron traces (faint lines) and the population average (thick line). The clamping effect is visible as plateaus at `vr` after each spike.
-2. **Raster Plot**: A scatter plot where each black dot represents a spike. You will notice distinct gaps of `t_ref` ms after each spike in every row.
-3. **Instantaneous Firing Rate**: The population rate (spikes/ms/neuron) over time, which should reach a steady state.
+1. Membrane Potential Dynamics: Shows individual neuron traces (faint lines) and the population average (thick line). The clamping effect is visible as plateaus at `vr` after each spike.
+2. Raster Plot: A scatter plot where each black dot represents a spike. You will notice distinct gaps of `t_ref` ms after each spike in every row.
+3.  Instantaneous Firing Rate: The population rate (spikes/ms/neuron) over time, which should reach a steady state.
 
                                                                                                                                                                                                                                                                 
                                                                                                                                                                                                                                                                 ---
@@ -101,10 +63,9 @@ The script generates three vertically stacked plots:
 | Raster Plot Pattern | Clear horizontal gaps after each spike |
 
   Visual Insights
-
-- **Clamping Effect:** The membrane potential plot shows that neurons are "stuck" at `vr` for exactly `t_ref` ms after spiking.
-- **Raster Gaps:** In the raster plot, no two spikes appear closer than `t_ref` ms apart in the same row, confirming the successful implementation of the refractory rule.
-- **Rate Saturation:** The instantaneous firing rate does not exceed `100` Hz, demonstrating the biological ceiling introduced by the refractory period.
+Clamping Effect:The membrane potential plot shows that neurons are "stuck" at `vr` for exactly `t_ref` ms after spiking.
+aster Gaps:In the raster plot, no two spikes appear closer than `t_ref` ms apart in the same row, confirming the successful implementation of the refractory rule.
+Rate Saturation: The instantaneous firing rate does not exceed `100` Hz, demonstrating the biological ceiling introduced by the refractory period.
 
 
                                                                                                                                                                                                                                                                 
@@ -112,7 +73,7 @@ The script generates three vertically stacked plots:
 
 The core logic resides in the main simulation loop:
 
-```python
+python
  Step 1: Update potential (Euler method)
 v_n[:, step] = v_n[:, step-1] + (dt / tau) * (el - v_n[:, step-1] + r * i_syn)
 
@@ -127,33 +88,10 @@ clamped = (last_spike + t_ref > t)
 v_n[clamped, step] = vr
 ```
 
-**Key Variables:**
+Key Variables:
 - `v_n`: 2D array (neurons × time) storing membrane potentials.
 - `raster`: 2D binary array where `1` indicates a spike.
 - `last_spike`: 1D array tracking the most recent spike time for each neuron.
 
 
-                                                                                                                                                                                                                                                                
-                                                                                                                                                                                                                                                                Relevance to Computational Neuroscience
 
-The refractory period is not just a biological detail—it fundamentally shapes network dynamics:
-- Prevents excessive firing and metabolic overload.
-- Introduces a **natural timescale** for oscillations and synchrony.
-- Acts as a **stabilizing mechanism** in recurrent neural networks.
-
-Understanding how to implement and analyze such constraints is essential for building realistic spiking neural network (SNN) models.
-
-
-                                                                                                                                                                                                                                                                Future Extensions
-
-- Add a **relative refractory period** (where threshold is elevated, not absolute).
-- Introduce **heterogeneous refractory periods** across the population.
-- Couple this with synaptic weights to study network-level oscillations (e.g., gamma rhythms).
-
-Acknowledgments
-
-This exercise is part of the **Neuromatch Academy (NMA)** Computational Neuroscience course. Special thanks to the NMA teaching team for designing this progressive learning path.
-
- 
-
- 
